@@ -1,4 +1,28 @@
+# File Converter — crawler policy
+# Public static site. AI search, user-triggered fetch and training crawlers are
+# explicitly welcome: being found and cited by AI assistants is the point.
+# See llms.txt for the agent guide.
+
 User-agent: *
+Allow: /
+
+# AI search indexers
+User-agent: OAI-SearchBot
+User-agent: Claude-SearchBot
+User-agent: PerplexityBot
+Allow: /
+
+# User-triggered AI fetches
+User-agent: ChatGPT-User
+User-agent: Claude-User
+User-agent: Perplexity-User
+Allow: /
+
+# AI training crawlers
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Google-Extended
+User-agent: CCBot
 Allow: /
 
 Sitemap: https://hozzz9487.github.io/file-converter/sitemap.xml

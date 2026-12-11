@@ -2,7 +2,7 @@
 
 **English** | [繁體中文](README.zh-TW.md)
 
-![File Converter](thumb.jpg)
+![File Converter](screenshot.png)
 
 **Live site: https://hozzz9487.github.io/file-converter/**
 
@@ -37,7 +37,7 @@ Static site, no build step.
 - `a/` — assets: WebAssembly engines, fonts and data files the converters need.
 - `e/` — engine modules, one per format family (`pdf.js`, `office.js`, `ffmpeg.js`, …).
 - `s/` — sample files for “Try an example”.
-- `thumb.jpg` — share preview image. `favicon.png` — site icon.
+- `screenshot.png` — screenshot of the site. `og.png` — share preview image. `favicon.png` — site icon.
 - `llms.txt` — machine-readable summary for AI agents. `notices.txt` — third-party licences, please keep it.
 
 ## Deploy to GitHub Pages

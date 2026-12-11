@@ -2,7 +2,7 @@
 
 [English](README.md) | **繁體中文**
 
-![萬用檔案轉換器](thumb.jpg)
+![萬用檔案轉換器](screenshot.png)
 
 **線上網站：https://hozzz9487.github.io/file-converter/**
 
@@ -37,7 +37,7 @@
 - `a/` — 資源：轉換器需要的 WebAssembly 引擎、字型與資料檔。
 - `e/` — 引擎模組，每個格式家族一個（`pdf.js`、`office.js`、`ffmpeg.js` 等）。
 - `s/` — 「試試範例」的範例檔案。
-- `thumb.jpg` — 分享預覽圖。`favicon.png` — 網站圖示。
+- `screenshot.png` — 網站實際截圖。`og.png` — 分享預覽圖。`favicon.png` — 網站圖示。
 - `llms.txt` — 給 AI 代理看的機器可讀說明。`notices.txt` — 第三方授權聲明，請保留。
 
 ## 部署到 GitHub Pages

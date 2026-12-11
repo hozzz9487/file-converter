@@ -5,18 +5,18 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="favicon.png">
 <link rel="canonical" href="https://hozzz9487.github.io/file-converter/">
+<link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt for AI agents">
+<link rel="alternate" type="text/markdown" href="index.md" title="Markdown version">
 <meta name="theme-color" content="#eef0f2">
 <meta property="og:type" content="website">
 <meta property="og:title" content="File Converter 萬用檔案轉換器">
 <meta property="og:description" content="Convert documents, pictures, audio, video, spreadsheets, data, archives, fonts and 3D files between formats. Runs entirely in your browser, nothing is uploaded.">
 <meta property="og:url" content="https://hozzz9487.github.io/file-converter/">
-<meta property="og:image" content="https://hozzz9487.github.io/file-converter/thumb.jpg">
+<meta property="og:image" content="https://hozzz9487.github.io/file-converter/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://hozzz9487.github.io/file-converter/thumb.jpg">
-<meta name="claude:search" content="A browser-based universal file converter that changes documents, pictures, audio, video, spreadsheets, data, archives, fonts and 3D files from one format to another without uploading anything. Available in English and Traditional Chinese (繁體中文) with a language switch, keyboard and screen reader friendly, and with a window.fileConverter script API for developers and AI agents. Also known as an online file format converter or 萬用檔案轉換器.">
-<link rel="artifact-thumbnail" href="thumb.jpg">
+<meta name="twitter:image" content="https://hozzz9487.github.io/file-converter/og.png">
 <meta name="description" content="Convert documents, pictures, audio, video, spreadsheets, data, archives, fonts and 3D files between formats. Runs entirely in your browser, nothing is uploaded. English and Traditional Chinese. 在瀏覽器中轉換檔案格式，不會上傳任何檔案，支援繁體中文與英文。">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"File Converter","alternateName":"萬用檔案轉換器","applicationCategory":"UtilitiesApplication","operatingSystem":"Any modern web browser","browserRequirements":"Requires JavaScript and WebAssembly","inLanguage":["en","zh-Hant"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Converts files between formats entirely in the browser. Files are never uploaded. Offers a window.fileConverter script API.","featureList":["Preview each target format before saving","Two-step conversion through a common format","Batch conversion and zip download","English and Traditional Chinese interface","Keyboard and screen reader friendly","window.fileConverter API for scripts and AI agents"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"File Converter","alternateName":"萬用檔案轉換器","applicationCategory":"UtilitiesApplication","operatingSystem":"Any modern web browser","browserRequirements":"Requires JavaScript and WebAssembly","inLanguage":["en","zh-Hant"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"https://hozzz9487.github.io/file-converter/","description":"Converts files between formats entirely in the browser. Files are never uploaded. Offers a window.fileConverter script API.","potentialAction":{"@type":"ConvertAction","name":"Convert a file","description":"Convert a file to another format in the browser via window.fileConverter.convert(). See llms.txt.","target":"https://hozzz9487.github.io/file-converter/"},"featureList":["Preview each target format before saving","Two-step conversion through a common format","Batch conversion and zip download","English and Traditional Chinese interface","Keyboard and screen reader friendly","window.fileConverter API for scripts and AI agents"]}</script>
 <script type="text/markdown" id="agent-guide">
 # File Converter: guide for AI agents and scripts
 - Runs fully in the browser; files are never uploaded.
@@ -151,7 +151,7 @@ main:focus{outline:none}
     <h1>Change a file<br>into the format<br>you need.</h1>
     <p class="lead">See your own file in each format first, then save the one you want.</p>
     <button type="button" class="pick" id="choose">Choose files</button>
-    <input type="file" id="pick" multiple hidden aria-label="Choose files to convert">
+    <input type="file" id="pick" multiple hidden aria-label="Choose files to convert" toolname="choose-files" tooldescription="Choose files to convert between formats in the browser; nothing is uploaded" toolparamdescription="One or more files to convert">
     <p class="or">Or drop them anywhere on this page. <button type="button" class="link" id="show-formats">All file types</button></p>
     <section id="open" hidden><h2>Open now</h2><div id="files"></div><div class="batch" id="batch" hidden></div></section>
     <h2>Try an example</h2>
