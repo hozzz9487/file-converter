@@ -123,7 +123,7 @@ pre.db{font:12px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:560px){.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 12px}.cap{grid-template-columns:minmax(0,1fr)}.cap .btn{height:44px}.fam{grid-template-columns:minmax(0,1fr)}.chip{height:40px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.lang{background:none;border:1px solid var(--rule);border-radius:6px;height:36px;min-width:46px;padding:0 10px;font-weight:600;font-size:13px}.lang:hover{border-color:var(--ink)}
+.lang{background:var(--surface);border:1px solid var(--rule);border-radius:8px;height:40px;min-width:104px;padding:0 14px;font-weight:700;font-size:14px;white-space:nowrap}.lang:hover{border-color:var(--ink)}
 :root[lang=zh-Hant]{--text:"Instrument Sans","PingFang TC","Noto Sans TC","Microsoft JhengHei","Heiti TC",sans-serif}
 :root[lang=zh-Hant] body{line-height:1.6}
 :root[lang=zh-Hant] h1{letter-spacing:0;line-height:1.2;font-size:38px}
@@ -136,7 +136,7 @@ main:focus{outline:none}
 <noscript><p style="padding:24px;max-width:60ch">This converter needs JavaScript to run in your browser. Nothing is uploaded.<br>此轉換器需要啟用 JavaScript 才能在瀏覽器中執行，不會上傳任何檔案。</p></noscript>
 <div class="app">
   <header class="side">
-    <div class="bar"><p class="mark">universal file converter</p><button type="button" class="lang" id="lang" aria-label="Language / 語言">繁中</button></div>
+    <div class="bar"><p class="mark">universal file converter</p><button type="button" class="lang" id="lang" aria-label="Current language: English, click to switch to Traditional Chinese">English</button></div>
     <h1>Change a file<br>into the format<br>you need.</h1>
     <p class="lead">See your own file in each format first, then save the one you want.</p>
     <button type="button" class="pick" id="choose">Choose files</button>
@@ -215,7 +215,7 @@ for(const p of[...(r.matches(".run")?[r]:[]),...r.querySelectorAll(".run")])if(!
 function apply(){const zh=L==="zh";document.documentElement.lang=zh?"zh-Hant":"en";document.title=zh?"萬用檔案轉換器（副本）":"Universal File Converter (Copy)";
 for(const[n,o]of tn){if(!n.isConnected)tn.delete(n);else n.data=zh?o.zh:o.en}
 for(const[e,a]of ao){if(!e.isConnected)ao.delete(e);else for(const k in a)e.setAttribute(k,zh?a[k].zh:a[k].en)}
-btn.textContent=zh?"EN":"繁中";btn.lang=zh?"en":"zh-Hant"}
+btn.textContent=zh?"繁體中文":"English";btn.lang=zh?"zh-Hant":"en";btn.setAttribute("aria-label",zh?"目前語言：繁體中文，點按切換到 English":"Current language: English, click to switch to Traditional Chinese")}
 new MutationObserver(ms=>{for(const m of ms){if(m.type==="childList")m.addedNodes.forEach(scan);else if(m.type==="characterData")txt(m.target);else att(m.target,m.attributeName)}}).observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTR});
 scan(document.body);apply();
 const setL=l=>{L=/^zh/i.test(l)?"zh":"en";try{localStorage.setItem("ufc-lang",L)}catch{}apply();return L==="zh"?"zh-Hant":"en"};
