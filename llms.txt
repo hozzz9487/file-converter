@@ -1,0 +1,15 @@
+# Universal File Converter | 萬用檔案轉換器
+
+> A static, browser-only file converter (documents, pictures, audio, video, spreadsheets, data, archives, fonts, 3D). Files are never uploaded. English and Traditional Chinese (zh-Hant).
+> 純瀏覽器端的檔案格式轉換器，檔案不會上傳。支援英文與繁體中文。
+
+## How to use it (humans and AI agents)
+- Open index.html in a modern browser (JavaScript and WebAssembly required).
+- Attach files with the standard input#pick, by drag and drop, or by paste. Each target format appears as an article.card in main#main.
+- Language: button#lang, or window.fileConverter.setLanguage("en" | "zh-Hant").
+- Script API: window.fileConverter.describe(), formats(), targets(fromId), convert(File | {name, bytes}, toId, options).
+- Do not call convert() while the interface itself is converting; both share the same engines.
+
+## Notes
+- Third-party open-source notices: notices.txt (also in the Licences dialog).
+- Build scripts: build-scripts.txt.

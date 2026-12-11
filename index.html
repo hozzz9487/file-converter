@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Universal File Converter (Copy)</title>
+<meta name="claude:search" content="A browser-based universal file converter that changes documents, pictures, audio, video, spreadsheets, data, archives, fonts and 3D files from one format to another without uploading anything. Available in English and Traditional Chinese (繁體中文) with a language switch, keyboard and screen reader friendly, and with a window.fileConverter script API for developers and AI agents. Also known as an online file format converter or 萬用檔案轉換器.">
+<link rel="artifact-thumbnail" href="thumb.jpg">
+<meta name="description" content="Convert documents, pictures, audio, video, spreadsheets, data, archives, fonts and 3D files between formats. Runs entirely in your browser, nothing is uploaded. English and Traditional Chinese. 在瀏覽器中轉換檔案格式，不會上傳任何檔案，支援繁體中文與英文。">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Universal File Converter","alternateName":"萬用檔案轉換器","applicationCategory":"UtilitiesApplication","operatingSystem":"Any modern web browser","browserRequirements":"Requires JavaScript and WebAssembly","inLanguage":["en","zh-Hant"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Converts files between formats entirely in the browser. Files are never uploaded. Offers a window.fileConverter script API.","featureList":["Preview each target format before saving","Two-step conversion through a common format","Batch conversion and zip download","English and Traditional Chinese interface","Keyboard and screen reader friendly","window.fileConverter API for scripts and AI agents"]}</script>
+<script type="text/markdown" id="agent-guide">
+# Universal File Converter: guide for AI agents and scripts
+- Runs fully in the browser; files are never uploaded.
+- Add files: set files on the standard input#pick (type=file, multiple), or drag and drop onto the page, or paste.
+- Results: each target format is an article.card (aria-label = format name) inside main#main. Its button reads Convert, Stop, Try again or Save depending on state. Save all N appears when several are done.
+- Language: button#lang, or window.fileConverter.setLanguage("en" | "zh-Hant"). The interface text follows it.
+- Script API: await window.fileConverter.formats(); targets(fromId); convert(File | {name, bytes}, toId, options) resolves to {from, to, files:[{name, format, bytes}], notes}. Avoid calling it while the interface is converting, because both share the same converter engines.
+- Samples: the buttons under Try an example.
+</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,900&family=Instrument+Sans:wght@400..700&display=swap">
+<style>
+/* Each format is a poster: its name set to the full width, with the person's own file sitting in it. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#eef0f2,#15171a);--ink:light-dark(#15161a,#f1f2f4);--muted:light-dark(#5f656c,#a3a9b0);
+  --rule:light-dark(#d5d9dd,#30343a);--panel:light-dark(#fff,#212429);--soft:light-dark(#e2e5e8,#2a2e34);--bad:light-dark(#b3261e,#ff9a90);
+  --text:"Instrument Sans","Helvetica Neue",Arial,sans-serif;--big:"Anybody","Arial Black",Impact,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.4 var(--text);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default;opacity:.5}
+:focus-visible{outline:3px solid #2b5bd7;outline-offset:2px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.app{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:0 44px;padding:0 52px 0 55px;max-width:1720px;margin:auto}
+.side{padding:26px 0 32px}
+.mark{font:900 15px/1.3 var(--big);font-stretch:140%;letter-spacing:-.01em;white-space:nowrap}
+h1{font-weight:600;font-size:43px;line-height:1.02;letter-spacing:-.045em;margin-top:27px}
+.lead{color:var(--muted);margin-top:14px;line-height:1.4}
+.pick{background:var(--ink);color:var(--bg);border:0;border-radius:9px;font-weight:600;padding:0 20px;height:48px;margin-top:23px}
+.pick:hover{background:light-dark(#33363d,#fff)}
+.or{color:var(--muted);font-size:14.5px;margin-top:11px}
+.link{background:none;border:0;padding:0;color:inherit;text-decoration:underline;text-underline-offset:3px;font:inherit}
+.link:hover{color:var(--ink)}
+.side h2{font-size:14.5px;font-weight:600;color:var(--muted);margin:30px 0 12px}
+.file{display:grid;grid-template-columns:minmax(0,1fr) 36px;align-items:center;border:1px solid var(--rule);border-radius:10px;padding:4px 6px 4px 4px;margin:0 0 8px}
+.file:has([aria-pressed=true]):not(:only-child){border-color:var(--ink)}
+.file>button:first-child{display:grid;grid-template-columns:44px minmax(0,1fr);gap:11px;align-items:center;background:none;border:0;text-align:left;padding:6px 8px}
+.tile{width:44px;height:44px;border-radius:5px;background:var(--c);color:var(--on);display:grid;place-items:center;font:900 13px/1 var(--big);overflow:hidden}
+.file b{display:block;font-weight:600;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file small{color:var(--muted);font-size:14px}
+.x{background:none;border:0;width:36px;height:36px;font-size:20px;line-height:1;color:var(--muted);border-radius:6px}
+.x:hover{background:var(--soft);color:var(--ink)}
+.batch{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;font-size:14.5px}
+.examples{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.examples button{display:flex;align-items:center;gap:9px;background:none;border:0;padding:8px 0;min-height:38px;text-align:left;font-size:15px}
+.examples button:hover,.examples [aria-pressed=true]{font-weight:600}
+.examples i{width:11px;height:14px;border-radius:2px;background:var(--c);flex:none}
+.foot{border-top:1px solid var(--rule);margin-top:26px;padding-top:15px;font-size:14px;color:var(--muted);line-height:1.4}
+.foot b{color:var(--ink);font-weight:600}
+.foot p+p{margin-top:10px;display:flex;gap:16px}
+main{padding:26px 0 60px}
+.top{display:flex;align-items:center;gap:12px;min-height:27px;margin-bottom:16px}
+.cards{position:relative}#save-all{height:34px;margin:-4px 0}.top h2{font-size:19px;font-weight:600;letter-spacing:-.015em;margin-right:auto}
+.btn{background:var(--panel);border:1px solid var(--rule);border-radius:8px;font-weight:600;font-size:15px;height:40px;padding:0 15px;white-space:nowrap}
+.btn:hover:not(:disabled){border-color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));gap:34px 20px}
+.poster{position:relative;container-type:inline-size;aspect-ratio:254/311;border-radius:6px;background:var(--c);color:var(--on);overflow:hidden}
+.word{position:absolute;left:0;right:0;top:4.6cqw;text-align:center;font:900 calc(39.5cqw*var(--k,1))/1 var(--big);height:39.5cqw;line-height:39.5cqw;white-space:nowrap}
+.paper{position:absolute;left:13%;right:13%;top:46%;bottom:0;background:#fff;color:#15161a;border-radius:2px 2px 0 0;box-shadow:0 5px 22px #0004;overflow:hidden}
+.paper{bottom:-12cqw;transition:translate .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+@media(hover:hover){.poster:hover .paper{translate:0 -6cqw;box-shadow:0 10px 30px #0005}}
+.poster:has(.zoom:focus-visible) .paper{translate:0 -6cqw}
+.paper img,.paper video{display:block;width:100%}
+.paper,.full{color-scheme:light}
+.paper.pic{bottom:auto;max-height:54%;border-radius:2px;background:repeating-conic-gradient(#e9ebed 0 25%,#fff 0 50%) 0 0/12px 12px}
+.paper pre{margin:0;padding:10px 11px;font:6.6px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.paper iframe{border:0;width:560px;height:900px;transform-origin:0 0;background:#fff;pointer-events:none}
+.paper audio{width:calc(100% - 12px);margin:12px 6px}
+.say{padding:14px 13px;font-size:13px;line-height:1.35;color:#4c5157;overflow-wrap:anywhere}
+.say b{display:block;color:#15161a;font-weight:600}
+.run{height:4px;background:#e2e5e8;margin-top:10px;border-radius:2px;overflow:hidden}
+.run i{display:block;height:100%;width:calc(var(--p,.08)*100%);background:var(--c);transition:width .25s}
+.zoom{position:absolute;inset:0;width:100%;background:none;border:0;border-radius:6px}
+.zoom:focus-visible{outline-offset:-5px;outline-color:#fff}
+.cap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start;margin-top:11px}
+.cap b{display:block;font-weight:500;line-height:1.25;text-wrap:balance}
+.cap small{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+.more{margin-top:46px}
+.more .top{flex-wrap:wrap}
+input[type=search],input[type=text],input[type=number],select{background:var(--panel);border:1px solid var(--rule);border-radius:8px;height:40px;padding:0 12px;max-width:100%}
+.fam{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 16px;padding:13px 0;border-top:1px solid var(--rule)}
+.fam h3{font-size:15px;font-weight:600;padding-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--c);color:var(--on);border:0;border-radius:5px;font:900 14px/1 var(--big);font-stretch:90%;padding:0 10px;height:34px}
+button.chip:hover{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--c)}
+.chip[aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.empty{color:var(--muted);max-width:56ch;display:grid;gap:12px;justify-items:start}
+dialog{border:0;border-radius:12px;padding:0;background:var(--bg);color:var(--ink);width:min(960px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:#0b0c0e99}
+.dh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 14px 14px 24px;border-bottom:1px solid var(--rule)}
+.dh h2{font-size:19px;font-weight:600;letter-spacing:-.015em;margin-right:auto;overflow-wrap:anywhere}
+.db{overflow:auto;padding:20px 24px 24px;margin:0}
+.db>p+p,.db>h3{margin-top:14px}
+.db>p{max-width:68ch}
+pre.db{font:12px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.full{background:#fff;color:#15161a;border-radius:6px;overflow:auto;max-height:52vh}
+.full img,.full video{display:block;max-width:100%;margin:auto}
+.full pre{margin:0;padding:18px;font:13px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.full iframe{border:0;width:100%;height:50vh;display:block}
+.opts{display:flex;flex-wrap:wrap;gap:14px 18px;align-items:end;margin-top:18px}
+.opts label{display:grid;gap:5px;font-size:14px;color:var(--muted)}
+.opts label.tick{display:flex;align-items:center;height:40px}
+.notes{padding-left:18px;margin-top:16px;color:var(--muted);font-size:14.5px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:9px;z-index:9;max-width:90vw}
+.over{position:fixed;inset:0;z-index:8;background:#e5472f;color:#fff;display:grid;place-items:center;font:900 clamp(48px,14vw,200px)/1 var(--big);pointer-events:none}
+@media(max-width:1150px){.app{padding:0 24px;gap:0 32px;grid-template-columns:minmax(0,290px) minmax(0,1fr)}h1{font-size:37px}.mark{font-size:13px}}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr);padding:0 18px}.side{padding-bottom:0}h1{margin-top:20px}.side h2{margin:22px 0 8px}
+  .examples{display:flex;overflow-x:auto;gap:18px;margin:0 -18px;padding:0 18px}.examples button{flex:none}.foot{margin-top:14px}
+  .app{display:flex;flex-direction:column;padding-top:22px}.side{display:contents}.pick{align-self:flex-start}.examples{margin-bottom:4px}main{order:1;padding:20px 0 24px}.foot{order:2;margin:0 0 28px}}
+@media(max-width:560px){.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 12px}.cap{grid-template-columns:minmax(0,1fr)}.cap .btn{height:44px}.fam{grid-template-columns:minmax(0,1fr)}.chip{height:40px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.lang{background:none;border:1px solid var(--rule);border-radius:6px;height:36px;min-width:46px;padding:0 10px;font-weight:600;font-size:13px}.lang:hover{border-color:var(--ink)}
+:root[lang=zh-Hant]{--text:"Instrument Sans","PingFang TC","Noto Sans TC","Microsoft JhengHei","Heiti TC",sans-serif}
+:root[lang=zh-Hant] body{line-height:1.6}
+:root[lang=zh-Hant] h1{letter-spacing:0;line-height:1.2;font-size:38px}
+:root[lang=zh-Hant] .mark{font-family:var(--text);font-weight:800;letter-spacing:.08em}
+@media(max-width:1150px){:root[lang=zh-Hant] h1{font-size:33px}}
+.skip{position:absolute;left:12px;top:-64px;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:8px;z-index:20;text-decoration:none;font-weight:600}.skip:focus{top:12px}
+main:focus{outline:none}
+</style></head><body>
+<a class="skip" href="#main">Skip to results</a>
+<noscript><p style="padding:24px;max-width:60ch">This converter needs JavaScript to run in your browser. Nothing is uploaded.<br>此轉換器需要啟用 JavaScript 才能在瀏覽器中執行，不會上傳任何檔案。</p></noscript>
+<div class="app">
+  <header class="side">
+    <div class="bar"><p class="mark">universal file converter</p><button type="button" class="lang" id="lang" aria-label="Language / 語言">繁中</button></div>
+    <h1>Change a file<br>into the format<br>you need.</h1>
+    <p class="lead">See your own file in each format first, then save the one you want.</p>
+    <button type="button" class="pick" id="choose">Choose files</button>
+    <input type="file" id="pick" multiple hidden aria-label="Choose files to convert">
+    <p class="or">Or drop them anywhere on this page. <button type="button" class="link" id="show-formats">All file types</button></p>
+    <section id="open" hidden><h2>Open now</h2><div id="files"></div><div class="batch" id="batch" hidden></div></section>
+    <h2>Try an example</h2>
+    <div class="examples" id="examples"></div>
+    <div class="foot"><p><b>Nothing is uploaded.</b> The conversion runs in this browser, so your files stay on this device.</p>
+      <p><button type="button" class="link" id="show-about">About</button><button type="button" class="link" id="show-notices">Licences</button></p></div>
+  </header>
+  <main id="main" tabindex="-1"></main>
+</div>
+<dialog id="formats" aria-labelledby="f-h"><div class="dh"><h2 id="f-h">File types</h2><input type="search" id="q" placeholder="heic, Excel, video" aria-label="Find a file type" autocomplete="off"><button type="button" class="x" data-close aria-label="Close">×</button></div><div class="db" id="f-list"></div></dialog>
+<dialog id="about" aria-labelledby="a-h"><div class="dh"><h2 id="a-h">About</h2><button type="button" class="x" data-close aria-label="Close">×</button></div><div class="db">
+  <p><b>Nothing is uploaded.</b> The converters are downloaded into this tab and run here. The page has no server to send your file to.</p>
+  <p><b>Some formats take two steps.</b> When no converter goes straight from one format to another, two are connected through a common format, for example HEIC to PNG to PDF.</p>
+  <p><b>A second converter steps in.</b> If the first one can't read a particular file, the page tries the next one by itself.</p>
+  <p><b>Some results arrive in a zip.</b> This page may hand over only certain file types directly. Anything else, and any result with several files, is saved inside a zip.</p>
+  <p><b>For developers and AI agents.</b> The page exposes window.fileConverter (describe, formats, targets, convert, setLanguage). The file picker is the standard input with id pick, so scripts and automation tools can attach files directly.</p>
+  <p id="credits"></p></div></dialog>
+<dialog id="notices" aria-labelledby="n-h"><div class="dh"><h2 id="n-h">Open-source licences and notices</h2><button type="button" class="btn" id="save-notices">Save notices</button><button type="button" class="btn" id="save-scripts">Save build scripts</button><button type="button" class="x" data-close aria-label="Close">×</button></div><pre class="db" id="n-text" tabindex="0"></pre></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+<div class="over" id="over" hidden>drop it</div>
+<script>
+/* i18n layer: English source text -> Traditional Chinese (zh-Hant), applied to the DOM so ui.js stays untouched */
+(()=>{
+const SZ="\\d[\\d.]* ?(?:B|KB|MB|GB)";
+const D={
+"universal file converter":"萬用檔案轉換器","Skip to results":"跳到轉換結果","Choose files to convert":"選擇要轉換的檔案","Preview of the converted file":"轉換結果預覽","For developers and AI agents.":"給開發者與 AI 代理","The page exposes window.fileConverter (describe, formats, targets, convert, setLanguage). The file picker is the standard input with id pick, so scripts and automation tools can attach files directly.":"本頁提供 window.fileConverter（describe、formats、targets、convert、setLanguage）。檔案選擇器是 id 為 pick 的標準 input，因此腳本與自動化工具可以直接附加檔案。","Change a file":"把檔案","into the format":"轉成你需要的","you need.":"格式。",
+"See your own file in each format first, then save the one you want.":"先預覽你的檔案在每種格式下的樣子，再儲存想要的那一個。",
+"Choose files":"選擇檔案","Or drop them anywhere on this page.":"或將檔案拖放到頁面上的任何位置。","Open now":"目前開啟","Try an example":"試試範例",
+"Nothing is uploaded.":"不會上傳任何檔案。","The conversion runs in this browser, so your files stay on this device.":"轉換在此瀏覽器中執行，檔案不會離開你的裝置。",
+"About":"關於","Licences":"授權條款","File types":"檔案類型","heic, Excel, video":"heic、Excel、影片","Find a file type":"搜尋檔案類型","Close":"關閉",
+"The converters are downloaded into this tab and run here. The page has no server to send your file to.":"轉換器會下載到這個分頁並在本機執行。本頁沒有任何伺服器可接收你的檔案。",
+"Some formats take two steps.":"部分格式需要兩步轉換。","When no converter goes straight from one format to another, two are connected through a common format, for example HEIC to PNG to PDF.":"當沒有轉換器能直接從一種格式轉到另一種時，會透過共通格式串接兩個轉換器，例如 HEIC 轉 PNG 再轉 PDF。",
+"A second converter steps in.":"備援轉換器會接手。","If the first one can't read a particular file, the page tries the next one by itself.":"如果第一個轉換器無法讀取某個檔案，頁面會自動改用下一個。",
+"Some results arrive in a zip.":"部分結果會以 zip 提供。","This page may hand over only certain file types directly. Anything else, and any result with several files, is saved inside a zip.":"本頁只會直接提供特定檔案類型；其他類型，以及包含多個檔案的結果，都會封裝在 zip 壓縮檔中。",
+"Open-source licences and notices":"開源授權條款與聲明","Save notices":"儲存聲明","Save build scripts":"儲存建置腳本","Loading":"載入中…","drop it":"放開以載入",
+"The notices could not be loaded. Reload the page and try again.":"無法載入聲明。請重新整理頁面後再試一次。","The build scripts could not be loaded.":"無法載入建置腳本。",
+"Report":"報告","Contract":"合約","Sales table":"銷售表","Photo":"相片","Logo":"標誌","Recording":"螢幕錄影","Voice memo":"語音備忘錄","CAD part":"CAD 零件","Calendar":"行事曆","GPS track":"GPS 軌跡",
+"Pictures":"圖片","Documents":"文件","Spreadsheets":"試算表","Slides":"簡報","Data":"資料","Sound":"音訊","Video":"影片","Archives":"壓縮檔","3D and CAD":"3D 與 CAD","Fonts":"字型","Maps":"地圖","Mail and calendar":"郵件與行事曆","Text and code":"文字與程式碼",
+"Looks the same on every screen":"在每個螢幕上看起來都一樣","One file, opens in any browser":"單一檔案，任何瀏覽器都能開啟","For wikis, repos and Claude":"適用於 wiki、程式庫與 Claude","For phones and e-readers":"適合手機與電子書閱讀器","Just the words":"純文字","A sharp picture":"清晰的圖片","To edit in Word":"用 Word 編輯","To edit in LibreOffice":"用 LibreOffice 編輯","Opens in any word processor":"任何文書處理軟體都能開啟","To edit in Excel":"用 Excel 編輯","To present in PowerPoint":"用 PowerPoint 簡報","Opens in any spreadsheet":"任何試算表都能開啟","A small picture for sharing":"適合分享的小型圖片","A small picture for websites":"適合網站的小型圖片","Plays anywhere":"隨處可播放","Sharp at any size":"任何尺寸都清晰","For code and data tools":"適用於程式與資料工具","Plays on anything":"任何裝置都能播放","Full quality sound":"完整音質","Small video for websites":"適合網站的小型影片","Everything in one file":"全部打包成一個檔案",
+"Convert to":"轉換為","Choose a file or an example, and it shows up here in the formats it can become.":"選擇檔案或範例，它能轉成的格式就會顯示在這裡。","Unrecognised":"無法辨識","Format for all files":"所有檔案的格式","Convert":"轉換","Save them all":"全部儲存","Convert again":"重新轉換",
+"Not converted yet":"尚未轉換","Press Convert to see it.":"按「轉換」即可預覽。","Converting":"轉換中","Stop":"停止","Try again":"再試一次","Ready to save":"可以儲存了","Save":"儲存","This one did not convert":"這一項轉換失敗","Preview":"預覽","Result":"結果",
+"Choose a format":"選擇格式","This converter doesn't recognise this file.":"本轉換器無法辨識此檔案。","If you know what it is, treat it as":"如果你知道這是什麼檔案，請視為","Find a format":"搜尋格式","Back to all file types":"返回所有檔案類型","Converts to":"可轉換為","Made from":"可由這些格式轉換而來","This converter saves this format but does not open it.":"本轉換器可儲存此格式，但無法開啟。",
+"Not saved. Press Save again when you are ready.":"未儲存。準備好後請再按一次「儲存」。","Another save is still open. Finish that one, then try again.":"另一個儲存視窗尚未完成，請先完成後再試一次。","This file is too large to save from here.":"這個檔案太大，無法在此儲存。","This app cannot save files. Open the page in a browser on a computer to save.":"此應用程式無法儲存檔案，請在電腦的瀏覽器中開啟本頁後再儲存。","Saving is not available in this view.":"此檢視模式無法儲存。","Could not read that file.":"無法讀取該檔案。","Could not load the example.":"無法載入範例。",
+"The converter returned nothing for this file.":"轉換器沒有為此檔案產生任何結果。","could not detect the input format":"無法偵測輸入格式","The engine stopped unexpectedly.":"轉換引擎意外停止。","browser could not decode the output image":"瀏覽器無法解碼輸出的圖片","browser could not play the output":"瀏覽器無法播放輸出內容","media element timed out reading the output":"讀取輸出內容逾時","Cancelled":"已取消",
+"Quality":"品質","Picture size":"圖片尺寸","Longest side":"最長邊","Leave out repeated headers and footers":"省略重複的頁首與頁尾","Fill transparency with":"以此填滿透明區域","Width":"寬度","Text size":"文字大小","Sound quality":"音質","Separator":"分隔符號","Sample rate":"取樣率","Sample size":"取樣大小","Remove the sound":"移除聲音","Picture quality":"畫面品質","Paper":"紙張","Layout":"版面","Frames per second":"每秒影格數","Columns":"欄數","Channels":"聲道","Start at (seconds or m:ss)":"開始時間（秒或 m:ss）","End at (seconds or m:ss)":"結束時間（秒或 m:ss）","Frame at (seconds or m:ss)":"擷取畫面時間（秒或 m:ss）",
+"Comma":"逗號","Semicolon":"分號","Tab":"定位字元","Pipe":"直線","Narrow":"窄","Normal":"標準","Wide":"寬","Automatic":"自動","Detect":"自動偵測","Small file":"小檔案","Medium":"中","High":"高","Very high":"極高","Same as the source":"與來源相同","Best for the format":"依格式自動選擇","None":"無","US Letter":"美規 Letter","US Legal":"美規 Legal","Widescreen (16:9)":"寬螢幕 (16:9)","Standard (4:3)":"標準 (4:3)"
+};
+const R=[
+[/^Saved (.+)$/,m=>`已儲存 ${m[1]}`],[/^Saving (.+)$/,m=>`正在儲存 ${m[1]}`],[/^(.+) is empty\.$/,m=>`${m[1]} 是空檔案。`],[/^Remove (.+)$/,m=>`移除 ${m[1]}`],
+[/^All (\d+) to$/,m=>`全部 ${m[1]} 個轉換為`],[/^(\d+) of (\d+)$/,m=>`第 ${m[1]} 個，共 ${m[2]} 個`],[/^(\d+) files? did not convert\.$/,m=>`${m[1]} 個檔案轉換失敗。`],
+[/^Look closer at the (.+) version$/,m=>`放大檢視 ${m[1]} 版本`],[/^Getting the converter, (.+) of (.+)$/,m=>`正在取得轉換器，${m[1]}／${m[2]}`],
+[/^(\d+) files in a zip, (.+)$/,m=>`${m[1]} 個檔案（zip 壓縮檔），${m[2]}`],[/^In a zip, (.+)$/,m=>`zip 壓縮檔，${m[1]}`],[/^(\d+) files$/,m=>`${m[1]} 個檔案`],[/^Save all (\d+)$/,m=>`全部儲存（${m[1]}）`],
+[/^(\d+) more formats?$/,m=>`另外 ${m[1]} 種格式`],[/^No format matches "(.*)"\.$/,m=>`找不到符合「${m[1]}」的格式。`],[/^Nothing matches "(.*)"\. This converter doesn't open that format yet\.$/,m=>`找不到符合「${m[1]}」的項目，本轉換器目前還無法開啟該格式。`],
+[/^Opens (\d+) formats and saves (\d+)\. Pick one to see what it can become\.$/,m=>`可開啟 ${m[1]} 種格式、儲存 ${m[2]} 種。選一種，看看它能轉成什麼。`],[/^Opens (\d+) file types$/,m=>`可開啟 ${m[1]} 種檔案類型`],
+[/^Built on open-source software: (.+)\. The full notices are under Licences\.$/,m=>`以開源軟體打造：${m[1]}。完整聲明請見「授權條款」。`],
+[/^no route from (.+) to (.+)$/,m=>`沒有從 ${m[1]} 轉換到 ${m[2]} 的路徑`],[/^detected as (.+), expected (.+)$/,m=>`偵測為 ${m[1]}，預期為 ${m[2]}`],
+[/^Could not load a part of the (.+) engine \((\d+)\)\. Reload the page and try again\.$/,m=>`無法載入 ${m[1]} 引擎的部分檔案（${m[2]}）。請重新整理頁面後再試一次。`],
+[new RegExp("^(.+), ("+SZ+")$"),m=>`${tr(m[1])}，${m[2]}`]
+];
+const tr=s=>{const t=s.trim();if(!t||t.length>400)return s;let r=D[t];if(r===undefined)for(const[re,f]of R){const m=re.exec(t);if(m){r=f(m);break}}return r===undefined?s:s.replace(t,()=>r)};
+let L;try{L=localStorage.getItem("ufc-lang")}catch{}
+if(L!=="zh"&&L!=="en")L=/^zh/i.test(navigator.language||"")?"zh":"en";
+const tn=new Map,ao=new Map,ATTR=["aria-label","title","placeholder","alt"],btn=document.getElementById("lang");
+function txt(n){const o=tn.get(n);if(o&&n.data===o.zh)return;const z=tr(n.data);if(z!==n.data){tn.set(n,{en:n.data,zh:z});if(L==="zh")n.data=z}else tn.delete(n)}
+function att(e,a){const v=e.getAttribute(a);if(v==null)return;const m=ao.get(e)&&ao.get(e)[a];if(m&&v===m.zh)return;const z=tr(v);if(z!==v){if(!ao.has(e))ao.set(e,{});ao.get(e)[a]={en:v,zh:z};if(L==="zh")e.setAttribute(a,z)}else if(m)delete ao.get(e)[a]}
+function scan(r){if(r.nodeType===3){if(!r.parentElement||!r.parentElement.closest("pre:not(#n-text),iframe,script,style"))txt(r);return}
+if(r.nodeType!==1||r.closest("pre:not(#n-text),iframe,script,style"))return;
+const w=document.createTreeWalker(r,4);for(let n;n=w.nextNode();)if(!n.parentElement.closest("pre:not(#n-text),iframe,script,style"))txt(n);
+enh(r);for(const e of[r,...r.querySelectorAll("[aria-label],[title],[placeholder],[alt]")])for(const a of ATTR)att(e,a)}
+function enh(r){for(const i of[...(r.matches("img")?[r]:[]),...r.querySelectorAll("img")])if(i.getAttribute("alt")===""&&i.closest(".paper,.full"))i.setAttribute("alt","Preview of the converted file");
+for(const p of[...(r.matches(".run")?[r]:[]),...r.querySelectorAll(".run")])if(!p.getAttribute("role")){p.setAttribute("role","progressbar");p.setAttribute("aria-label","Converting")}}
+function apply(){const zh=L==="zh";document.documentElement.lang=zh?"zh-Hant":"en";document.title=zh?"萬用檔案轉換器（副本）":"Universal File Converter (Copy)";
+for(const[n,o]of tn){if(!n.isConnected)tn.delete(n);else n.data=zh?o.zh:o.en}
+for(const[e,a]of ao){if(!e.isConnected)ao.delete(e);else for(const k in a)e.setAttribute(k,zh?a[k].zh:a[k].en)}
+btn.textContent=zh?"EN":"繁中";btn.lang=zh?"en":"zh-Hant"}
+new MutationObserver(ms=>{for(const m of ms){if(m.type==="childList")m.addedNodes.forEach(scan);else if(m.type==="characterData")txt(m.target);else att(m.target,m.attributeName)}}).observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTR});
+scan(document.body);apply();
+const setL=l=>{L=/^zh/i.test(l)?"zh":"en";try{localStorage.setItem("ufc-lang",L)}catch{}apply();return L==="zh"?"zh-Hant":"en"};
+btn.onclick=()=>setL(L==="zh"?"en":"zh");
+const core=()=>import("./core.js").then(m=>m.default);
+const kind=(K,b,n)=>{const d=b.length?K.detect(b,n):null;if(!d)return null;const c=(d.candidates||[]).find(x=>K.isReadable(x.id)&&x.score>=.45);return c?c.id:d.format||null};
+window.fileConverter={version:"1.0",languages:["en","zh-Hant"],describe:()=>document.getElementById("agent-guide").textContent,getLanguage:()=>L==="zh"?"zh-Hant":"en",setLanguage:setL,
+async formats(){const K=await core();return Object.values(K.formats).filter(f=>f.id!=="file").map(f=>({id:f.id,name:f.name,extensions:f.ext,family:f.family,canRead:!!K.isReadable(f.id),canWrite:!!K.isWritable(f.id)}))},
+async targets(from){const K=await core();return K.targetsFor(from).map(t=>({to:t.to,steps:t.steps.length}))},
+async convert(input,to,options={}){const K=await core(),bytes=input.bytes||new Uint8Array(await input.arrayBuffer()),name=input.name||"file",from=input.format||kind(K,bytes,name);if(!from)throw new Error("could not detect the input format");const path=K.targetsFor(from).find(t=>t.to===to);if(!path)throw new Error(`no route from ${from} to ${to}`);const r=await K.convert({name,bytes,format:from},path,options,{},undefined,[]);return{from,to,files:r.files.map(f=>({name:f.name,format:f.format,bytes:f.bytes})),notes:r.notes||[]}}};
+})();
+</script>
+<script type="module" src="ui.js"></script>
+</body></html>
