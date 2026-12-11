@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://hozzz9487.github.io/file-converter/sitemap.xml
