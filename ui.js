@@ -52,7 +52,7 @@ async function add(list,sample){let got;try{got=await Promise.all([...list].map(
     const n={name:f.name,bytes:f.bytes,format:g,siblings:got.filter(x=>x!==f),jobs:new Map,skip:new Set,sample};files.push(n);first||=n}
   if(first){for(const f of files.filter(f=>f.sample&&f!==first))drop(f);cur=first}draw()}
 function drop(f){for(const j of f.jobs.values())j.stop();files=files.filter(x=>x!==f);if(cur===f)cur=files.at(-1)||null}
-async function sample([name,,,tail],quiet){try{const r=await fetch(new URL("s/"+name+(tail||""),document.baseURI));if(!r.ok)throw 0;const b=await r.arrayBuffer();if(quiet&&touched)return;await add([new File([b],name)],name)}catch{if(!quiet)toast("Could not load the example.")}}
+async function sample([name,,,tail],quiet){try{const r=await fetch(new URL("s/"+name+(tail||""),document.baseURI));if(!r.ok)throw 0;const b=await r.arrayBuffer();if(quiet&&touched)return;const list=[new File([b],name)];if(name==="operations-report.md"){try{const cr=await fetch(new URL("s/chart.png",document.baseURI));if(cr.ok)list.push(new File([await cr.arrayBuffer()],"chart.png"))}catch{}}await add(list,name)}catch{if(!quiet)toast("Could not load the example.")}}
 
 function drawSide(){$("#open").hidden=!files.length;
   $("#files").replaceChildren(...files.map(f=>h("div",{class:"file"},h("button",{type:"button","aria-pressed":String(f===cur),title:f.name,onclick:()=>{cur=f;draw()}},tile(f.format),h("span",{},h("b",{text:f.name}),h("small",{text:`${F[f.format]?F[f.format].name:"Unrecognised"}, ${size(f.bytes.length)}`}))),h("button",{type:"button",class:"x","aria-label":`Remove ${f.name}`,onclick:()=>{touched=true;drop(f);draw()}},"×"))));

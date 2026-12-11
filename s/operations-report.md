@@ -17,7 +17,7 @@ The quarter was shaped by three things:
 
 # Volumes and performance
 
-![On-time deliveries by quarter](chart.png)
+![On-time delivery by terminal, Q3 2026](chart.png)
 
 | Terminal  | Containers | On-time | Avg. dwell (days) |
 |:----------|-----------:|--------:|------------------:|
