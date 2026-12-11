@@ -1,13 +1,24 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Universal File Converter (Copy)</title>
+<title>File Converter</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
+<link rel="canonical" href="https://hozzz9487.github.io/file-converter/">
+<meta name="theme-color" content="#eef0f2">
+<meta property="og:type" content="website">
+<meta property="og:title" content="File Converter 萬用檔案轉換器">
+<meta property="og:description" content="Convert documents, pictures, audio, video, spreadsheets, data, archives, fonts and 3D files between formats. Runs entirely in your browser, nothing is uploaded.">
+<meta property="og:url" content="https://hozzz9487.github.io/file-converter/">
+<meta property="og:image" content="https://hozzz9487.github.io/file-converter/thumb.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://hozzz9487.github.io/file-converter/thumb.jpg">
 <meta name="claude:search" content="A browser-based universal file converter that changes documents, pictures, audio, video, spreadsheets, data, archives, fonts and 3D files from one format to another without uploading anything. Available in English and Traditional Chinese (繁體中文) with a language switch, keyboard and screen reader friendly, and with a window.fileConverter script API for developers and AI agents. Also known as an online file format converter or 萬用檔案轉換器.">
 <link rel="artifact-thumbnail" href="thumb.jpg">
 <meta name="description" content="Convert documents, pictures, audio, video, spreadsheets, data, archives, fonts and 3D files between formats. Runs entirely in your browser, nothing is uploaded. English and Traditional Chinese. 在瀏覽器中轉換檔案格式，不會上傳任何檔案，支援繁體中文與英文。">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Universal File Converter","alternateName":"萬用檔案轉換器","applicationCategory":"UtilitiesApplication","operatingSystem":"Any modern web browser","browserRequirements":"Requires JavaScript and WebAssembly","inLanguage":["en","zh-Hant"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Converts files between formats entirely in the browser. Files are never uploaded. Offers a window.fileConverter script API.","featureList":["Preview each target format before saving","Two-step conversion through a common format","Batch conversion and zip download","English and Traditional Chinese interface","Keyboard and screen reader friendly","window.fileConverter API for scripts and AI agents"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"File Converter","alternateName":"萬用檔案轉換器","applicationCategory":"UtilitiesApplication","operatingSystem":"Any modern web browser","browserRequirements":"Requires JavaScript and WebAssembly","inLanguage":["en","zh-Hant"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Converts files between formats entirely in the browser. Files are never uploaded. Offers a window.fileConverter script API.","featureList":["Preview each target format before saving","Two-step conversion through a common format","Batch conversion and zip download","English and Traditional Chinese interface","Keyboard and screen reader friendly","window.fileConverter API for scripts and AI agents"]}</script>
 <script type="text/markdown" id="agent-guide">
-# Universal File Converter: guide for AI agents and scripts
+# File Converter: guide for AI agents and scripts
 - Runs fully in the browser; files are never uploaded.
 - Add files: set files on the standard input#pick (type=file, multiple), or drag and drop onto the page, or paste.
 - Results: each target format is an article.card (aria-label = format name) inside main#main. Its button reads Convert, Stop, Try again or Save depending on state. Save all N appears when several are done.
@@ -212,7 +223,7 @@ const w=document.createTreeWalker(r,4);for(let n;n=w.nextNode();)if(!n.parentEle
 enh(r);for(const e of[r,...r.querySelectorAll("[aria-label],[title],[placeholder],[alt]")])for(const a of ATTR)att(e,a)}
 function enh(r){for(const i of[...(r.matches("img")?[r]:[]),...r.querySelectorAll("img")])if(i.getAttribute("alt")===""&&i.closest(".paper,.full"))i.setAttribute("alt","Preview of the converted file");
 for(const p of[...(r.matches(".run")?[r]:[]),...r.querySelectorAll(".run")])if(!p.getAttribute("role")){p.setAttribute("role","progressbar");p.setAttribute("aria-label","Converting")}}
-function apply(){const zh=L==="zh";document.documentElement.lang=zh?"zh-Hant":"en";document.title=zh?"萬用檔案轉換器（副本）":"Universal File Converter (Copy)";
+function apply(){const zh=L==="zh";document.documentElement.lang=zh?"zh-Hant":"en";document.title=zh?"萬用檔案轉換器":"File Converter";
 for(const[n,o]of tn){if(!n.isConnected)tn.delete(n);else n.data=zh?o.zh:o.en}
 for(const[e,a]of ao){if(!e.isConnected)ao.delete(e);else for(const k in a)e.setAttribute(k,zh?a[k].zh:a[k].en)}
 btn.textContent=zh?"繁體中文":"English";btn.lang=zh?"zh-Hant":"en";btn.setAttribute("aria-label",zh?"目前語言：繁體中文，點按切換到 English":"Current language: English, click to switch to Traditional Chinese")}
