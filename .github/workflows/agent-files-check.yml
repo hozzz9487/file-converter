@@ -1,0 +1,29 @@
+name: agent-files-check
+
+on:
+  push:
+    paths:
+      - "AGENTS.md"
+      - "CLAUDE.md"
+      - "docs/decisions/**"
+      - "docs/harness-tests/**"
+      - "scripts/check-agent-files.sh"
+      - ".github/workflows/agent-files-check.yml"
+  pull_request:
+    paths:
+      - "AGENTS.md"
+      - "CLAUDE.md"
+      - "docs/decisions/**"
+      - "docs/harness-tests/**"
+      - "scripts/check-agent-files.sh"
+      - ".github/workflows/agent-files-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh scripts/check-agent-files.sh
