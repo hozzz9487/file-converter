@@ -13,7 +13,7 @@ File Converter （萬用檔案轉換器）: a static, browser-only file converte
 ## Layout
 
 - `index.html` — page shell, i18n layer (English source text → Traditional Chinese), `window.fileConverter` API, agent guide.
-- `app.js`, `core.js`, `ui.js`, `worker.js` — conversion logic and interface (minified bundles; treat as generated, edit with care).
+- `core.js`, `ui.js`, `worker.js` — conversion logic and interface (minified bundles; treat as generated, edit with care).
 - `a/` — assets: WebAssembly engines, fonts, data. `e/` — engine modules, one per format family. `s/` — sample files.
 - `llms.txt`, `index.md`, `.well-known/agent.json`, `robots.txt`, `sitemap.xml` — discovery files for crawlers and AI agents. Keep them accurate; never advertise an endpoint that does not exist.
 - `README.md` (English) and `README.zh-TW.md` (Traditional Chinese) — keep structure aligned; update both together.

@@ -33,12 +33,28 @@
 
 純靜態網站，無需建置。
 
-- `index.html`、`app.js`、`core.js`、`ui.js`、`worker.js` — 網站外殼、轉換邏輯與介面。
+- `index.html`、`core.js`、`ui.js`、`worker.js` — 網站外殼、轉換邏輯與介面。
 - `a/` — 資源：轉換器需要的 WebAssembly 引擎、字型與資料檔。
 - `e/` — 引擎模組，每個格式家族一個（`pdf.js`、`office.js`、`ffmpeg.js` 等）。
 - `s/` — 「試試範例」的範例檔案。
 - `screenshot.png` — 網站實際截圖。`og.png` — 分享預覽圖。`favicon.png` — 網站圖示。
 - `llms.txt` — 給 AI 代理看的機器可讀說明。`notices.txt` — 第三方授權聲明，請保留。
+
+## 架構
+
+```mermaid
+flowchart TD
+    U["使用者<br/>拖放 / 選檔 / 貼上"] --> IDX["index.html<br/>頁面外殼、中英介面、window.fileConverter API"]
+    AI["AI / 程式<br/>window.fileConverter · llms.txt"] --> IDX
+    IDX --> UI["ui.js<br/>介面（import core.js）"]
+    UI --> CORE["core.js<br/>判斷格式 · 查可轉目標 · 決定引擎<br/>為每個引擎開背景執行緒"]
+    CORE --> W["worker.js<br/>接收工作、回報進度、需要時才載入資產"]
+    W -->|"import e/引擎.js"| E["e/ — 18 個轉換引擎<br/>文件：office docs pdf sheets pim subs<br/>影像/影音：magick pixels canvas av ffmpeg font<br/>資料：data geo archive · 3D/CAD：model cad ifc"]
+    E -->|"需要時才載入"| A["a/ — 12 個資產資料夾<br/>WebAssembly、字型與資料檔"]
+    IDX -.-> S["s/ — 11 個範例檔"]
+```
+
+全部在瀏覽器裡執行；GitHub Pages 只放靜態檔案。
 
 ## 部署到 GitHub Pages
 

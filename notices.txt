@@ -2,7 +2,7 @@ INTERCHANGE - THIRD-PARTY SOFTWARE NOTICES
 ==========================================
 
 Universal File Converter is an in-browser file converter. The page distributes the third-party software, fonts and data
-listed below, as minified JavaScript (app.js, worker.js, e/<engine>.js) and as binary assets
+listed below, as minified JavaScript (core.js, ui.js, worker.js, e/<engine>.js) and as binary assets
 (a/<engine>.<name>...; each asset is gzip-compressed and may be split into numbered parts, the names below are
 the names before that packing).
 
@@ -198,7 +198,7 @@ fast-xml-parser -- version 5.12.1
 
 fflate -- version 0.8.3
     Licence: MIT [texts: L01]
-    In the page: app.js, e/archive.js, e/data.js, e/docs.js, e/font.js, e/geo.js, e/office.js, e/pdf.js,
+    In the page: core.js, e/archive.js, e/data.js, e/docs.js, e/font.js, e/geo.js, e/office.js, e/pdf.js,
     e/pixels.js, e/sheets.js
     Copyright (c) 2026 Arjun Barrett
     Origin: npm fflate@0.8.3 (https://github.com/101arrowz/fflate)

@@ -33,12 +33,28 @@ No server, no uploads, no accounts. Conversion runs in your browser using WebAss
 
 Static site, no build step.
 
-- `index.html`, `app.js`, `core.js`, `ui.js`, `worker.js` — site shell, conversion logic and interface.
+- `index.html`, `core.js`, `ui.js`, `worker.js` — site shell, conversion logic and interface.
 - `a/` — assets: WebAssembly engines, fonts and data files the converters need.
 - `e/` — engine modules, one per format family (`pdf.js`, `office.js`, `ffmpeg.js`, …).
 - `s/` — sample files for “Try an example”.
 - `screenshot.png` — screenshot of the site. `og.png` — share preview image. `favicon.png` — site icon.
 - `llms.txt` — machine-readable summary for AI agents. `notices.txt` — third-party licences, please keep it.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    U["User<br/>drag / pick / paste"] --> IDX["index.html<br/>shell, i18n, window.fileConverter API"]
+    AI["AI / scripts<br/>window.fileConverter · llms.txt"] --> IDX
+    IDX --> UI["ui.js<br/>interface (imports core.js)"]
+    UI --> CORE["core.js<br/>detect format · targets · pick engine<br/>spawn one worker per engine"]
+    CORE --> W["worker.js<br/>job, progress, lazy asset loading"]
+    W -->|"import e/ENGINE.js"| E["e/ — 18 engine modules<br/>documents: office docs pdf sheets pim subs<br/>media: magick pixels canvas av ffmpeg font<br/>data: data geo archive · 3D/CAD: model cad ifc"]
+    E -->|"load on demand"| A["a/ — 12 asset folders<br/>WebAssembly, fonts, data"]
+    IDX -.-> S["s/ — 11 sample files"]
+```
+
+Everything runs in the browser; GitHub Pages only serves static files.
 
 ## Deploy to GitHub Pages
 
